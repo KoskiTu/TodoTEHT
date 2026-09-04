@@ -1,42 +1,68 @@
-import { useState } from 'react' 
 import './App.css'
+import { useState, useEffect } from 'react' 
+import axios from 'axios'
+
+const apiUrl = 'http://localhost:3001'
+
 function App() {
   const [task, setTask] = useState('')
   const [tasks, setTasks] = useState([])
-  const addTask = (event) => {
-    event.preventDefault()
-    const description = task.trim()
-    if (!description) return
-    setTasks(currentTasks => [...currentTasks, description])
-    setTask('')
+
+  // Haetaan tehtävät taustajärjestelmästä, kun komponentti latautuu
+  useEffect(() => {
+    axios.get(`${apiUrl}/tasks`)
+      .then(response => {
+        setTasks(response.data) // Korjattu: setTasks (monikko)
+      })
+      .catch(error => {
+        alert(error.response && error.response.data ? error.response.data.message : error)
+      })
+  }, [])
+
+  // Tehtävän lisääminen API:n kautta
+  const addTask = (e) => {
+    e.preventDefault()
+    const newTask = { description: task }
+    axios.post(`${apiUrl}/tasks`, { task: newTask })
+      .then(response => {
+        setTasks(currentTasks => [...currentTasks, response.data])
+        setTask('')
+      })
+      .catch(error => {
+        alert(error.response ? error.response.data.error.message : error)
+      })
   }
+
+  // Tehtävän poistaminen API:n kautta
   const deleteTask = (deleted) => {
-    setTasks(currentTasks => currentTasks.filter(item => item !== deleted))
+    axios.delete(`${apiUrl}/tasks/${deleted}`)
+      .then(response => {
+        setTasks(currentTasks => currentTasks.filter(item => item.id !== deleted))
+      })
+      .catch(error => {
+        alert(error.response ? error.response.data.error.message : error)
+      })
   }
+
   return (
-    <div id= "container">
+    <div id="container">
       <h3>Todos</h3>
       <form onSubmit={addTask}>
-        <input placeholder= 'Add new task'
-        value={task}
-        onChange={event => setTask(event.target.value)}
+        <input 
+          placeholder='Add new task'
+          value={task}
+          onChange={event => setTask(event.target.value)}
         />
       </form>
+
       <ul>
         {
           tasks.map(item => (
-            <li key={item}>{item}</li>
-          ))
-        }
-      </ul>
-      <ul>
-        {
-          tasks.map(item =>(
-            <li>
-              {item}
+            <li key={item.id}>
+              {item.description}
               <button
-              className= 'delete-button'
-              onClick={() => deleteTask(item)}>
+                className='delete-button'
+                onClick={() => deleteTask(item.id)}>
                 Delete
               </button>
             </li>
@@ -46,4 +72,5 @@ function App() {
     </div>
   )
 }
+
 export default App

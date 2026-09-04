@@ -1,8 +1,11 @@
-create table task(
-    id serial primary key,
-    description varchar(255) not null
+DROP TABLE IF EXISTS task;
+
+CREATE TABLE task (
+    id SERIAL PRIMARY KEY,
+    description VARCHAR(255) NOT NULL
 );
-insert into task (description) values
+
+INSERT INTO task (description) VALUES
 ('Complete the project documentation'),
 ('Review the code changes'),
 ('Prepare for the team meeting'),

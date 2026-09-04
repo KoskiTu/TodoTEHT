@@ -1,34 +1,33 @@
 import express from 'express'
 import cors from 'cors'
-import pg from 'pg'
+import todoRouter from './routes/todoRouter.js'
 
-const port = 3001
-const { Pool } = pg
+
+const port = process.env.PORT || 3001
+
 const app = express()
-
 app.use(cors())
 app.use(express.json())
 app.use(express.urlencoded({ extended: false }))
+app.use('/',todoRouter)
+//app.listen(port)
 
-const openDb = () => {
-    const pool = new Pool({
-        user: 'postgres',
-        host: 'localhost',
-        database: 'todo',
-        password: 'Tuomo_97@',
-        port: 5432       
+app.use((err,req,res,next) => {
+    const statusCode = err.status || 500
+    res.status(statusCode).json({
+        error: {
+            message: err.message,
+            status: statusCode
+        }
     })
-    return pool
-}
+})
 
-app.get('/tasks', (req, res) => {
-    const pool = openDb()
+/*app.get('/', (req, res, next) => {
     pool.query('SELECT * FROM task', (err, result) => {
         if (err) {
-            console.error(err.message)
-            return res.status(500).json({ error: 'Internal server error' })
+            return next (err)
         }
-        res.status(200).json(result.rows)
+        res.status(200).json(result.rows || [])
     })
 })
 
@@ -68,7 +67,7 @@ app.delete('/tasks/:id', (req, res) => {
         }
         return res.status(200).json({ id: id })
     })
-})
+})*/
 
 app.listen(port, () => {
     console.log(`server is running on http://localhost:${port}`)
