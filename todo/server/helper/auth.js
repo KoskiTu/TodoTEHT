@@ -2,7 +2,7 @@ import jwt from 'jsonwebtoken'
 
 const { verify } = jwt
 
-const auth = (req, res, next) => {
+const auth = (req, _res, next) => {
   const [scheme, token] = req.get('authorization')?.split(' ') || []
   if (scheme !== 'Bearer' || !token) {
     const error = new Error('Authentication required')

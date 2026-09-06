@@ -1,7 +1,7 @@
-import './App.css'
-import { useState, useEffect } from 'react' 
+import { useState, useEffect } from 'react'
 import axios from 'axios'
-import Row from './Row.jsx'
+import Row from './components/Row'
+import './App.css'
 
 const apiUrl = 'http://localhost:3001'
 
@@ -15,15 +15,14 @@ function App() {
         setTasks(response.data)
       })
       .catch(error => {
-        alert(error.response?.data?.error?.message || error.message)
+        alert(error.response?.data ? error.response.data.message : error.message)
       })
   }, [])
 
   const addTask = (e) => {
     e.preventDefault()
-    if (!task.trim()) return
-
-    axios.post(`${apiUrl}/tasks`, { description: task })
+    const newTask = { description: task }
+    axios.post(`${apiUrl}/tasks`, { task: newTask })
       .then(response => {
         setTasks(currentTasks => [...currentTasks, response.data])
         setTask('')
@@ -33,10 +32,10 @@ function App() {
       })
   }
 
-  const deleteTask = (id) => {
-    axios.delete(`${apiUrl}/tasks/${id}`)
-      .then(() => {
-        setTasks(currentTasks => currentTasks.filter(item => item.id !== id))
+  const deleteTask = (deleted) => {
+    axios.delete(`${apiUrl}/tasks/${deleted}`)
+      .then(response => {
+        setTasks(currentTasks => currentTasks.filter(item => item.id !== deleted))
       })
       .catch(error => {
         alert(error.response?.data?.error?.message || error.message)
@@ -48,18 +47,15 @@ function App() {
       <h3>Todos</h3>
       <form onSubmit={addTask}>
         <input 
-          placeholder='Add new task'
+          placeholder='Add new task' 
           value={task}
-          onChange={event => setTask(event.target.value)}
+          onChange={e => setTask(e.target.value)}
         />
       </form>
-
       <ul>
-        {
-          tasks.map(item => (
-            <Row key={item.id} task={item} onDelete={deleteTask} />
-          ))
-        }
+        {tasks.map(task => (
+          <Row key={task.id} task={task} onDelete={deleteTask} />
+        ))}
       </ul>
     </div>
   )

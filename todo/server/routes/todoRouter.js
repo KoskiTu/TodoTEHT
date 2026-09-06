@@ -1,29 +1,31 @@
-import { Router } from 'express'
 import { pool } from '../helper/db.js'
+import { Router } from 'express'
 import { auth } from '../helper/auth.js'
 
 const router = Router()
 
 router.get('/', (req, res, next) => {
-  pool.query('select * from task', (err, result) => {
-    if (err) return next(err)
-    res.status(200).json(result.rows)
+  pool.query('SELECT * FROM task', (err, result) => {
+    if (err) {
+      return next(err)
+    }
+    res.status(200).json(result.rows || [])
   })
 })
 
 router.post('/', auth, (req, res, next) => {
   const { task } = req.body
-  
- 
   if (!task || !task.description) {
-    return res.status(400).json({ error: 'Task description is required' })
+    const error = new Error('Task is required')
+    error.status = 400
+    return next(error)
   }
-
-  pool.query(
-    'insert into task (description) values ($1) returning *',
+  pool.query('insert into task (description) values ($1) returning *',
     [task.description],
     (err, result) => {
-      if (err) return next(err)
+      if (err) {
+        return next(err)
+      }
       res.status(201).json({ id: result.rows[0].id, description: task.description })
     }
   )
@@ -31,13 +33,16 @@ router.post('/', auth, (req, res, next) => {
 
 router.delete('/:id', auth, (req, res, next) => {
   const { id } = req.params
-
-  pool.query('delete from task where id = $1 returning *', [id], (err, result) => {
-    if (err) return next(err)
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Task not found' })
+  pool.query('delete from task WHERE id = $1', [id], (err, result) => {
+    if (err) {
+      return next(err)
     }
-    res.status(200).json({ id: parseInt(id) })
+    if (result.rowCount === 0) {
+      const error = new Error('Task not found')
+      error.status = 404
+      return next(error)
+    }
+    return res.status(200).json({ id: id })
   })
 })
 

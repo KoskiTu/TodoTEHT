@@ -8,10 +8,7 @@ const __dirname = import.meta.dirname
 
 const initializeTestDb = async () => {
   const sql = await fs.readFile(path.resolve(__dirname, '../db.sql'), 'utf8')
-  const statements = sql.split(';').map(s => s.trim()).filter(s => s.length > 0)
-  for (const statement of statements) {
-    await pool.query(statement)
-  }
+  await pool.query(sql)
 }
 
 const insertTestUser = async (user) => {

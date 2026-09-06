@@ -56,7 +56,6 @@ router.post('/signin', async (req, res, next) => {
       process.env.JWT_SECRET_KEY,
       { expiresIn: '1h' }
     )
-
     return res.status(200).json({ id: dbUser.id, email: dbUser.email, token })
   } catch (error) {
     return next(error)
